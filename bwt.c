@@ -206,7 +206,7 @@ void mb_bwt_rank2a(const mb_bwt_t *bwt, uint64_t k, uint64_t l, uint64_t cntk[4]
 		uint64_t z = k - (k > bwt->primary);
 		mb_bwt_rank1a(bwt, k, cntk);
 		memcpy(cntl, cntk, 4 * sizeof(uint64_t));
-		++cntl[bwt_B0(bwt, z)];
+		if (k != bwt->primary) ++cntl[bwt_B0(bwt, z)]; // B[primary] is $
 	} else {
 		const uint32_t *q, *endk, *endl;
 		uint32_t x, y, tmp;
