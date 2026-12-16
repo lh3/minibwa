@@ -153,8 +153,8 @@ static void l2b_add_seq(l2b_t *l2b, uint64_t len, const char *seq, const char *n
 	if (m_pac_old < l2b->m_pac) // zero out newly allocated part
 		memset(&l2b->pac[m_pac_old], 0, (l2b->m_pac - m_pac_old) * 8);
 
-	for (i = 0, ambi_len = mask_len = 0; i < len; ++i) {
-		uint64_t c = (uint8_t)seq[i], x = off + i;
+	for (i = 0, ambi_len = mask_len = 0; i <= len; ++i) { // i == len closes runs at the contig end
+		uint64_t c = i < len? (uint8_t)seq[i] : 0, x = off + i;
 		if (c & 1<<3) { // soft-masked base
 			++mask_len;
 		} else if (mask_len > 0) {
@@ -173,7 +173,7 @@ static void l2b_add_seq(l2b_t *l2b, uint64_t len, const char *seq, const char *n
 			l2b->n_ambi++;
 			ambi_len = 0;
 		}
-		l2b->pac[x>>5] |= (c&3) << (x&0x1f)*2;
+		if (i < len) l2b->pac[x>>5] |= (c&3) << (x&0x1f)*2;
 	}
 }
 
